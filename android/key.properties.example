@@ -1,0 +1,5 @@
+# Copie a android/key.properties y complete localmente (NO versionar).
+storePassword=CHANGE_ME
+keyPassword=CHANGE_ME
+keyAlias=upload
+storeFile=../app/upload-keystore.jks
