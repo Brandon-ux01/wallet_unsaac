@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wallet_unsaac/core/router/app_routes.dart';
-import 'package:wallet_unsaac/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_event.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_state.dart';
@@ -12,6 +11,9 @@ import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_state.dart';
 /// La misma vista cambia de modo con [isRegister]. Envía eventos al
 /// [AuthBloc] y reacciona a sus estados: navega cuando hay sesión o muestra el
 /// mensaje de error traducido. No conoce Firebase.
+///
+/// No ofrece credenciales de demostración: la única forma de entrar es con una
+/// cuenta real (Firebase Authentication en producción).
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key, required this.isRegister});
 
@@ -22,21 +24,20 @@ class AuthPage extends StatefulWidget {
 }
 
 class _AuthPageState extends State<AuthPage> {
+  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _resetEmailController = TextEditingController();
   bool _obscurePassword = true;
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _resetEmailController.dispose();
     super.dispose();
-  }
-
-  void _fillDemoCredentials() {
-    _emailController.text = DemoAuthRepository.demoEmail;
-    _passwordController.text = DemoAuthRepository.demoPassword;
   }
 
   void _submit() {
@@ -53,6 +54,66 @@ class _AuthPageState extends State<AuthPage> {
     }
   }
 
+  /// Pide el correo y solicita el enlace de restablecimiento de contraseña.
+  Future<void> _promptPasswordReset() async {
+    _resetEmailController.text = _emailController.text.trim();
+    final email = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Restablecer contraseña'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Te enviaremos un enlace para crear una contraseña nueva.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                key: const ValueKey('auth-reset-email'),
+                controller: _resetEmailController,
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                decoration: const InputDecoration(
+                  labelText: 'Correo electrónico',
+                  prefixIcon: Icon(Icons.alternate_email),
+                ),
+                onSubmitted: (value) =>
+                    Navigator.of(dialogContext).pop(value.trim()),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              key: const ValueKey('auth-reset-submit'),
+              onPressed: () => Navigator.of(
+                dialogContext,
+              ).pop(_resetEmailController.text.trim()),
+              child: const Text('Enviar enlace'),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted || email == null) return;
+    if (!_emailPattern.hasMatch(email)) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Ingresa un correo electrónico válido.'),
+          ),
+        );
+      return;
+    }
+    context.read<AuthBloc>().add(AuthPasswordResetRequested(email: email));
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -61,10 +122,20 @@ class _AuthPageState extends State<AuthPage> {
 
     return BlocListener<AuthBloc, AuthState>(
       listenWhen: (previous, current) =>
-          current is AuthAuthenticated || current is AuthFailure,
+          current is AuthAuthenticated ||
+          current is AuthFailure ||
+          current is AuthPasswordResetSent,
       listener: (context, state) {
         if (state is AuthAuthenticated) {
           context.go(AppRoutes.wallet);
+        } else if (state is AuthPasswordResetSent) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              const SnackBar(
+                content: Text(AuthBloc.passwordResetSentMessage),
+              ),
+            );
         } else if (state is AuthFailure) {
           ScaffoldMessenger.of(context)
             ..hideCurrentSnackBar()
@@ -237,24 +308,12 @@ class _AuthPageState extends State<AuthPage> {
                                 ),
                               ),
                               if (!isRegister) ...[
-                                const Divider(height: 26),
-                                Text(
-                                  'Modo demo del laboratorio',
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.labelMedium,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '${DemoAuthRepository.demoEmail} · '
-                                  '${DemoAuthRepository.demoPassword}',
-                                  textAlign: TextAlign.center,
-                                  style: theme.textTheme.bodySmall,
-                                ),
-                                const SizedBox(height: 6),
+                                const SizedBox(height: 2),
                                 TextButton(
-                                  onPressed: _fillDemoCredentials,
+                                  key: const ValueKey('auth-forgot-password'),
+                                  onPressed: _promptPasswordReset,
                                   child: const Text(
-                                    'Completar credenciales demo',
+                                    '¿Olvidaste tu contraseña?',
                                   ),
                                 ),
                               ],

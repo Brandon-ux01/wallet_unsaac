@@ -23,13 +23,17 @@ class DemoAuthRepository implements AuthRepository {
     }
   }
 
-  /// Credenciales de demostración que se muestran en la pantalla de acceso.
+  /// Credenciales de demostración que usan las pruebas automáticas.
+  ///
+  /// La pantalla de acceso ya no las muestra: en producción el único modo de
+  /// entrar es con una cuenta real de Firebase Authentication.
   static const String demoEmail = 'demo@unsaac.edu.pe';
   static const String demoPassword = 'demo1234';
 
   final Duration latency;
   final Map<String, String> _passwords;
   final Map<String, AppUser> _profiles = <String, AppUser>{};
+  final Set<String> _passwordResets = <String>{};
   final StreamController<AppUser?> _controller =
       StreamController<AppUser?>.broadcast();
 
@@ -106,6 +110,24 @@ class DemoAuthRepository implements AuthRepository {
     _currentUser = null;
     _controller.add(null);
   }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _simulateLatency();
+    final normalized = _normalize(email);
+    if (!_isValidEmail(normalized)) {
+      throw const AuthException('invalid-email');
+    }
+    // Igual que Firebase: si la cuenta no existe no se informa el error, para
+    // no revelar qué correos están registrados.
+    if (_profiles.containsKey(normalized)) {
+      _passwordResets.add(normalized);
+    }
+  }
+
+  /// Correos a los que se pidió restablecer la contraseña. Solo para pruebas.
+  Set<String> get requestedPasswordResets =>
+      Set<String>.unmodifiable(_passwordResets);
 
   Future<void> _simulateLatency() async {
     if (latency > Duration.zero) {

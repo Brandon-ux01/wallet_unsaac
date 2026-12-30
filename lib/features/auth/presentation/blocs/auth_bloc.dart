@@ -25,7 +25,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSignInRequested>(_onSignIn);
     on<AuthSignUpRequested>(_onSignUp);
     on<AuthSignOutRequested>(_onSignOut);
+    on<AuthPasswordResetRequested>(_onPasswordResetRequested);
   }
+
+  /// Mensaje único para el enlace de restablecimiento.
+  ///
+  /// Es el mismo exista o no la cuenta, para no revelar qué correos están
+  /// registrados.
+  static const String passwordResetSentMessage =
+      'Si el correo está registrado, recibirás un enlace para restablecer tu '
+      'contraseña. Revisa también la carpeta de spam.';
 
   final AuthRepository _repository;
 
@@ -105,6 +114,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
+  /// Envía el enlace de restablecimiento sin cerrar la sesión ni navegar.
+  Future<void> _onPasswordResetRequested(
+    AuthPasswordResetRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthLoading());
+    try {
+      await _repository.sendPasswordResetEmail(event.email);
+      if (emit.isDone) return;
+      emit(AuthPasswordResetSent(event.email.trim()));
+    } on Exception catch (error) {
+      if (emit.isDone) return;
+      emit(AuthFailure(AuthErrorMapper.messageFor(error)));
+    }
+  }
+
   /// Emite el estado de sesión solo si cambió. Evita estados duplicados cuando
   /// el repositorio también notifica el cambio por `authStateChanges`.
   void _emitUser(
@@ -116,10 +141,5 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         ? const AuthUnauthenticated()
         : AuthAuthenticated(user);
     if (state != next) emit(next);
-  }
-
-  @override
-  Future<void> close() async {
-    return super.close();
   }
 }

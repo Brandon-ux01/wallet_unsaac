@@ -46,3 +46,15 @@ final class AuthFailure extends AuthState {
   @override
   List<Object?> get props => [message];
 }
+
+/// Se envió (o se aceptó la solicitud de) un enlace de restablecimiento.
+///
+/// No confirma que el correo tenga cuenta: el mensaje es el mismo exista o no.
+final class AuthPasswordResetSent extends AuthState {
+  const AuthPasswordResetSent(this.email);
+
+  final String email;
+
+  @override
+  List<Object?> get props => [email];
+}

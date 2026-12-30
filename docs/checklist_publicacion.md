@@ -7,6 +7,9 @@
 - [ ] Confirmar demo con `USE_FIREBASE=false`
 - [ ] Probar autenticación Firebase con proyecto de prueba
 - [ ] Confirmar reglas Firestore por UID
+- [ ] Habilitar Email/Password y el bucket de Storage en la consola de Firebase
+- [ ] Desplegar reglas: `firebase deploy --only firestore:rules,storage:rules`
+- [ ] Confirmar reglas de Storage: foto en `users/{uid}/` y máximo 5 MB
 - [ ] Revisar permisos Android e INTERNET
 - [ ] Configurar `android/key.properties` fuera de Git
 - [ ] Construir AAB: `flutter build appbundle --release`

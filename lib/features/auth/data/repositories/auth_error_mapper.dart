@@ -43,7 +43,7 @@ abstract final class AuthErrorMapper {
     if (code == null) return AuthErrorMessages.unknown;
 
     return switch (code) {
-      'invalid-email' => AuthErrorMessages.invalidEmail,
+      'invalid-email' || 'missing-email' => AuthErrorMessages.invalidEmail,
       'user-not-found' || 'wrong-password' || 'invalid-credential' => AuthErrorMessages.invalidCredentials,
       'email-already-in-use' => AuthErrorMessages.emailAlreadyInUse,
       'weak-password' => AuthErrorMessages.weakPassword,

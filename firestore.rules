@@ -1,6 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Perfil del usuario (`users/{uid}`): solo el dueño de la sesión lo lee y
+    // lo edita. Se limitan los campos y su longitud a lo que usa la aplicación
+    // (ver `ProfileLimits` en el dominio) para que nadie escriba datos basura.
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly([
+          'email', 'firstName', 'lastName', 'photoUrl', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.get('email', '').size() <= 254
+        && request.resource.data.get('firstName', '').size() <= 60
+        && request.resource.data.get('lastName', '').size() <= 60
+        && request.resource.data.get('photoUrl', '').size() <= 2048;
+      allow delete: if false;
+    }
+
+    // Movimientos de la billetera: el dueño de la sesión es el único que lee y
+    // escribe en su subcolección.
     match /users/{uid}/transactions/{txId} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }

@@ -10,6 +10,9 @@ import 'package:wallet_unsaac/features/auth/domain/repositories/auth_repository.
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_event.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_state.dart';
+import 'package:wallet_unsaac/features/profile/domain/repositories/profile_repository.dart';
+import 'package:wallet_unsaac/features/profile/presentation/blocs/profile_bloc.dart';
+import 'package:wallet_unsaac/features/profile/presentation/blocs/profile_event.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
@@ -22,9 +25,9 @@ import 'package:wallet_unsaac/features/weather/presentation/blocs/weather_event.
 /// Orden de proveedores:
 /// 1. Repositorios (interfaces) para todas las capas.
 /// 2. `AuthBloc` y `ThemeCubit`, que viven durante toda la sesión.
-/// 3. `MovementsBloc` y `WeatherBloc`, que se recrean cuando cambia el usuario
-///    autenticado. Así un cambio de cuenta no reutiliza el stream del usuario
-///    anterior.
+/// 3. `MovementsBloc`, `WeatherBloc` y `ProfileBloc`, que se recrean cuando
+///    cambia el usuario autenticado. Así un cambio de cuenta no reutiliza el
+///    stream del usuario anterior.
 ///
 /// El `GoRouter` se crea una sola vez en `initState` y se conecta al stream de
 /// `AuthBloc` mediante `GoRouterRefreshStream`.
@@ -78,6 +81,9 @@ class _WalletAppState extends State<WalletApp> {
         RepositoryProvider<WeatherRepository>.value(
           value: widget.dependencies.weatherRepository,
         ),
+        RepositoryProvider<ProfileRepository>.value(
+          value: widget.dependencies.profileRepository,
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -89,6 +95,7 @@ class _WalletAppState extends State<WalletApp> {
             final sessionKey = authState is AuthAuthenticated
                 ? authState.user.uid
                 : 'anon';
+            final user = authState is AuthAuthenticated ? authState.user : null;
             return MultiBlocProvider(
               key: ValueKey<String>('session-$sessionKey'),
               providers: [
@@ -101,6 +108,15 @@ class _WalletAppState extends State<WalletApp> {
                   create: (context) => WeatherBloc(
                     repository: context.read<WeatherRepository>(),
                   )..add(const WeatherLoadRequested()),
+                ),
+                BlocProvider<ProfileBloc>(
+                  // El perfil pertenece a la sesión: al cambiar de cuenta se
+                  // recrea el bloc con el uid nuevo.
+                  create: (context) => ProfileBloc(
+                    repository: context.read<ProfileRepository>(),
+                    uid: user?.uid ?? '',
+                    email: user?.email ?? '',
+                  )..add(const ProfileStarted()),
                 ),
               ],
               child: BlocBuilder<ThemeCubit, ThemeMode>(

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:wallet_unsaac/features/auth/presentation/pages/profile_page.dart';
+import 'package:wallet_unsaac/features/profile/presentation/pages/profile_page.dart';
 import 'package:wallet_unsaac/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/pages/wallet_home_page.dart';
 

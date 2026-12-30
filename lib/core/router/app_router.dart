@@ -4,7 +4,7 @@ import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:wallet_unsaac/core/router/auth_redirect.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/pages/auth_page.dart';
-import 'package:wallet_unsaac/features/auth/presentation/pages/profile_page.dart';
+import 'package:wallet_unsaac/features/profile/presentation/pages/profile_page.dart';
 import 'package:wallet_unsaac/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:wallet_unsaac/features/navigation/presentation/widgets/home_shell.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/pages/movement_form_page.dart';
