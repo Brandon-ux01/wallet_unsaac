@@ -8,14 +8,14 @@ import 'package:wallet_unsaac/features/dashboard/domain/services/dashboard_calcu
 import 'package:wallet_unsaac/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:wallet_unsaac/features/dashboard/presentation/widgets/category_chart.dart';
 import 'package:wallet_unsaac/features/dashboard/presentation/widgets/monthly_chart.dart';
-import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
-import 'package:wallet_unsaac/features/weather/data/repositories/demo_weather_repository.dart';
 import 'package:wallet_unsaac/features/weather/presentation/blocs/weather_bloc.dart';
 import 'package:wallet_unsaac/features/weather/presentation/blocs/weather_event.dart';
 
+import '../support/fakes/fake_weather_repository.dart';
+import '../support/fakes/in_memory_wallet_repository.dart';
 import '../support/test_data.dart';
 
 /// Pruebas de aceptación del Hito 4b — Cálculo del panel y gráficas.
@@ -276,7 +276,7 @@ void main() {
             ),
             BlocProvider<WeatherBloc>(
               create: (_) => WeatherBloc(
-                repository: const DemoWeatherRepository(latency: Duration.zero),
+                repository: const FakeWeatherRepository(latency: Duration.zero),
               )..add(const WeatherLoadRequested()),
             ),
           ],

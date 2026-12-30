@@ -28,7 +28,7 @@ abstract final class ProfileErrorMessages {
       'No se pudo completar la operación con tu perfil. Inténtalo de nuevo.';
 }
 
-/// Traduce errores de Firestore, Cloud Storage y del repositorio en memoria a
+/// Traduce errores de Firestore, Cloud Storage y de los dobles de prueba a
 /// mensajes accionables para el usuario.
 abstract final class ProfileErrorMapper {
   static String messageFor(Object error) {

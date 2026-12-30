@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wallet_unsaac/features/wallet/data/errors/wallet_error_mapper.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
@@ -13,8 +14,12 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 /// El flujo es reactivo: `MovementsStarted` se suscribe a
 /// `repository.watchSummary()`; las escrituras (`MovementAdded`,
 /// `MovementUpdated`, `MovementRemoved`, `MovementsCleared`) llaman al
-/// repositorio y el stream emite el nuevo resumen. El bloc no debe volver a
-/// emitir `MovementsReady` por su cuenta después de una escritura.
+/// repositorio y el stream emite el nuevo resumen. El bloc no vuelve a emitir
+/// `MovementsReady` por su cuenta después de una escritura.
+///
+/// Los errores se traducen con [WalletErrorMapper]: un `permission-denied`, un
+/// `unavailable` o un `not-found` de Firestore llegan al usuario como un
+/// mensaje claro en lugar del texto en inglés del SDK.
 class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
   MovementsBloc({required WalletRepository repository})
     : _repository = repository,
@@ -42,14 +47,13 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
   /// Inicia la escucha del resumen con `emit.forEach`.
   ///
   /// El handler permanece activo mientras el stream esté vivo, por lo que
-  /// puede emitir [MovementsReady] en cada cambio. Los demás eventos se
-  /// procesan de forma concurrente (comportamiento por defecto de `Bloc`), de
-  /// modo que un alta o una baja no quedan bloqueadas por la escucha.
+  /// emite [MovementsReady] en cada cambio. Los demás eventos se procesan de
+  /// forma concurrente (comportamiento por defecto de `Bloc`), de modo que un
+  /// alta o una baja no quedan bloqueadas por la escucha.
   ///
-  /// TODO(hito1): la versión base captura el error del stream y lo descarta.
-  /// Debes emitir `MovementsFailure(loadFailureMessage)` cuando la lectura
-  /// falle y comprobar `emit.isDone`. Al fallar, `emit.forEach` cancela la
-  /// suscripción; un nuevo `MovementsStarted` puede reintentar la carga.
+  /// Si la lectura falla (por ejemplo, sin conexión o sin permisos), se emite
+  /// [MovementsFailure] con el mensaje traducido. Al fallar, `emit.forEach`
+  /// cancela la suscripción; un nuevo `MovementsStarted` reintenta la carga.
   Future<void> _onStarted(
     MovementsStarted event,
     Emitter<MovementsState> emit,
@@ -59,48 +63,81 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
       await emit.forEach<WalletSummary>(
         _repository.watchSummary(),
         onData: MovementsReady.new,
+        onError: (error, stackTrace) => MovementsFailure(
+          WalletErrorMapper.messageFor(error, fallback: loadFailureMessage),
+        ),
       );
-    } catch (_) {
-      if (!emit.isDone) emit(const MovementsFailure(loadFailureMessage));
+    } catch (error) {
+      if (!emit.isDone) {
+        emit(
+          MovementsFailure(
+            WalletErrorMapper.messageFor(error, fallback: loadFailureMessage),
+          ),
+        );
+      }
     }
   }
 
-  /// TODO(hito1): envolver la operación en try/catch y emitir
-  /// `MovementsFailure(addFailureMessage)` si falla. En éxito no se emite un
-  /// estado: el stream notifica el nuevo resumen.
+  /// Registra un movimiento. En éxito no se emite estado: el stream notifica
+  /// el nuevo resumen.
   Future<void> _onAdded(
     MovementAdded event,
     Emitter<MovementsState> emit,
   ) async {
-    try { await _repository.addMovement(event.movement); } catch (_) { if (!emit.isDone) emit(const MovementsFailure(addFailureMessage)); }
+    try {
+      await _repository.addMovement(event.movement);
+    } catch (error) {
+      _emitWriteFailure(emit, error, addFailureMessage);
+    }
   }
 
-  /// TODO(hito1): implementar la actualización siguiendo el mismo patrón que
-  /// el alta: llamar a `updateMovement`, capturar excepciones y emitir
-  /// `MovementsFailure(updateFailureMessage)` si falla. En éxito, el stream
-  /// emite el resumen actualizado.
+  /// Actualiza un movimiento existente. En éxito, el stream emite el resumen
+  /// actualizado.
   Future<void> _onUpdated(
     MovementUpdated event,
     Emitter<MovementsState> emit,
   ) async {
-    try { await _repository.updateMovement(event.movement); } catch (_) { if (!emit.isDone) emit(const MovementsFailure(updateFailureMessage)); }
+    try {
+      await _repository.updateMovement(event.movement);
+    } catch (error) {
+      _emitWriteFailure(emit, error, updateFailureMessage);
+    }
   }
 
-  /// TODO(hito1): capturar errores y emitir
-  /// `MovementsFailure(removeFailureMessage)`.
+  /// Elimina un movimiento por su identificador.
   Future<void> _onRemoved(
     MovementRemoved event,
     Emitter<MovementsState> emit,
   ) async {
-    try { await _repository.removeMovement(event.movementId); } catch (_) { if (!emit.isDone) emit(const MovementsFailure(removeFailureMessage)); }
+    try {
+      await _repository.removeMovement(event.movementId);
+    } catch (error) {
+      _emitWriteFailure(emit, error, removeFailureMessage);
+    }
   }
 
-  /// TODO(hito1): capturar errores y emitir
-  /// `MovementsFailure(clearFailureMessage)`.
+  /// Vacía el historial del usuario autenticado.
   Future<void> _onCleared(
     MovementsCleared event,
     Emitter<MovementsState> emit,
   ) async {
-    try { await _repository.clearMovements(); } catch (_) { if (!emit.isDone) emit(const MovementsFailure(clearFailureMessage)); }
+    try {
+      await _repository.clearMovements();
+    } catch (error) {
+      _emitWriteFailure(emit, error, clearFailureMessage);
+    }
+  }
+
+  /// Emite [MovementsFailure] con el mensaje del mapper solo si el bloc sigue
+  /// abierto.
+  void _emitWriteFailure(
+    Emitter<MovementsState> emit,
+    Object error,
+    String fallback,
+  ) {
+    if (emit.isDone) return;
+    emit(
+      MovementsFailure(WalletErrorMapper.messageFor(error, fallback: fallback)),
+    );
   }
 }

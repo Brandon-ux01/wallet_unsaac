@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "693128117503",
+    "project_id": "wallet-unsaac-588ff",
+    "storage_bucket": "wallet-unsaac-588ff.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:693128117503:android:16514a48ff0889b8c2a0ca",
+        "android_client_info": {
+          "package_name": "pe.edu.unsaac.wallet_unsaac"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBwQ2CM1pY1ESHC5UW7MKK8SQ06wI02y8c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

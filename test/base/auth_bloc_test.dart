@@ -1,16 +1,17 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wallet_unsaac/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_event.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_state.dart';
 
+import '../support/fakes/fake_auth_repository.dart';
+
 void main() {
   group('AuthBloc', () {
-    late DemoAuthRepository repository;
+    late FakeAuthRepository repository;
 
     setUp(() {
-      repository = DemoAuthRepository(latency: Duration.zero);
+      repository = FakeAuthRepository(latency: Duration.zero);
     });
 
     tearDown(() => repository.dispose());
@@ -20,8 +21,8 @@ void main() {
       build: () => AuthBloc(repository: repository),
       act: (bloc) => bloc.add(
         const AuthSignInRequested(
-          email: DemoAuthRepository.demoEmail,
-          password: DemoAuthRepository.demoPassword,
+          email: FakeAuthRepository.defaultEmail,
+          password: FakeAuthRepository.defaultPassword,
         ),
       ),
       expect: () => [const AuthLoading(), isA<AuthAuthenticated>()],
@@ -32,7 +33,7 @@ void main() {
       build: () => AuthBloc(repository: repository),
       act: (bloc) => bloc.add(
         const AuthSignInRequested(
-          email: DemoAuthRepository.demoEmail,
+          email: FakeAuthRepository.defaultEmail,
           password: 'incorrecta',
         ),
       ),
@@ -43,8 +44,8 @@ void main() {
       'emite carga y sesión no autenticada al cerrar sesión',
       setUp: () async {
         await repository.signIn(
-          email: DemoAuthRepository.demoEmail,
-          password: DemoAuthRepository.demoPassword,
+          email: FakeAuthRepository.defaultEmail,
+          password: FakeAuthRepository.defaultPassword,
         );
       },
       build: () => AuthBloc(repository: repository),

@@ -1,6 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
@@ -8,6 +7,7 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_state.dart';
 
+import '../support/fakes/in_memory_wallet_repository.dart';
 import '../support/test_data.dart';
 
 /// Pruebas de aceptación del Hito 1 — Arquitectura, BLoC y errores.

@@ -7,11 +7,11 @@ import 'package:wallet_unsaac/features/profile/domain/entities/user_profile.dart
 import 'package:wallet_unsaac/features/profile/domain/errors/profile_exception.dart';
 import 'package:wallet_unsaac/features/profile/domain/repositories/profile_repository.dart';
 
-/// Perfil en memoria para el modo demostración y las pruebas.
+/// Doble de prueba de [ProfileRepository]: perfil en memoria.
 ///
-/// Imita el comportamiento de [FirestoreProfileRepository]: el stream notifica
-/// cada escritura y las validaciones son las mismas. Los datos se pierden al
-/// cerrar la aplicación.
+/// Vive solo en `test/`: imita a `FirestoreProfileRepository` (el stream
+/// notifica cada escritura y las validaciones son las mismas) para probar el
+/// `ProfileBloc` y la pantalla sin credenciales ni red.
 class InMemoryProfileRepository implements ProfileRepository {
   InMemoryProfileRepository({
     this.latency = const Duration(milliseconds: 200),

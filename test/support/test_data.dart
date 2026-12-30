@@ -1,6 +1,6 @@
 import 'package:wallet_unsaac/features/dashboard/domain/entities/dashboard_data.dart';
-import 'package:wallet_unsaac/features/weather/domain/entities/weather_snapshot.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
+import 'package:wallet_unsaac/features/weather/domain/entities/weather_snapshot.dart';
 
 /// Datos deterministas compartidos por las pruebas.
 ///

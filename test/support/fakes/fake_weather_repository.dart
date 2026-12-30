@@ -1,13 +1,13 @@
 import 'package:wallet_unsaac/features/weather/domain/entities/weather_snapshot.dart';
 import 'package:wallet_unsaac/features/weather/domain/repositories/weather_repository.dart';
 
-/// Respaldo local del clima para trabajar sin conexión.
+/// Doble de prueba de [WeatherRepository].
 ///
-/// Se activa con `--dart-define=USE_LIVE_WEATHER=false` o en pruebas. Devuelve
-/// una lectura estable de Cusco para que la interfaz y el panel puedan
-/// verificarse sin depender de la red.
-class DemoWeatherRepository implements WeatherRepository {
-  const DemoWeatherRepository({
+/// Vive solo en `test/`: devuelve una lectura estable de Cusco para que la
+/// interfaz y el panel se prueben sin depender de la red. La aplicación usa
+/// siempre `HttpWeatherRepository` (Open-Meteo).
+class FakeWeatherRepository implements WeatherRepository {
+  const FakeWeatherRepository({
     this.snapshot = _sample,
     this.latency = const Duration(milliseconds: 200),
   });

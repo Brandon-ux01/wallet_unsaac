@@ -1,18 +1,19 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wallet_unsaac/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_event.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_state.dart';
+
+import '../support/fakes/fake_auth_repository.dart';
 
 /// Restablecimiento de contraseña: el mensaje es el mismo exista o no la
 /// cuenta, para no revelar qué correos están registrados.
 void main() {
   group('AuthBloc · restablecer contraseña', () {
-    late DemoAuthRepository repository;
+    late FakeAuthRepository repository;
 
     setUp(() {
-      repository = DemoAuthRepository(latency: Duration.zero);
+      repository = FakeAuthRepository(latency: Duration.zero);
     });
 
     tearDown(() => repository.dispose());
@@ -22,16 +23,16 @@ void main() {
       build: () => AuthBloc(repository: repository),
       act: (bloc) => bloc.add(
         const AuthPasswordResetRequested(
-          email: '  ${DemoAuthRepository.demoEmail} ',
+          email: '  ${FakeAuthRepository.defaultEmail} ',
         ),
       ),
       expect: () => [
         const AuthLoading(),
-        const AuthPasswordResetSent(DemoAuthRepository.demoEmail),
+        const AuthPasswordResetSent(FakeAuthRepository.defaultEmail),
       ],
       verify: (_) => expect(
         repository.requestedPasswordResets,
-        contains(DemoAuthRepository.demoEmail),
+        contains(FakeAuthRepository.defaultEmail),
       ),
     );
 
@@ -57,21 +58,21 @@ void main() {
     );
   });
 
-  group('DemoAuthRepository · restablecer contraseña', () {
-    late DemoAuthRepository repository;
+  group('FakeAuthRepository · restablecer contraseña', () {
+    late FakeAuthRepository repository;
 
     setUp(() {
-      repository = DemoAuthRepository(latency: Duration.zero);
+      repository = FakeAuthRepository(latency: Duration.zero);
     });
 
     tearDown(() => repository.dispose());
 
     test('registra el restablecimiento solo de cuentas registradas', () async {
-      await repository.sendPasswordResetEmail(DemoAuthRepository.demoEmail);
+      await repository.sendPasswordResetEmail(FakeAuthRepository.defaultEmail);
       await repository.sendPasswordResetEmail('nadie@unsaac.edu.pe');
 
       expect(repository.requestedPasswordResets, <String>{
-        DemoAuthRepository.demoEmail,
+        FakeAuthRepository.defaultEmail,
       });
     });
 

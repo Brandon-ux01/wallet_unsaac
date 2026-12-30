@@ -25,8 +25,8 @@ abstract final class AuthErrorMessages {
       'No se pudo completar la autenticación. Intenta nuevamente.';
 }
 
-/// Traduce errores de Firebase Auth y del repositorio demo a mensajes
-/// accionables para el usuario.
+/// Traduce errores de Firebase Auth (y de los dobles de prueba que usan los
+/// mismos códigos) a mensajes accionables para el usuario.
 ///
 /// Los códigos de Firebase están documentados en
 /// https://firebase.google.com/docs/auth/flutter/errors. El mensaje de

@@ -49,6 +49,11 @@ key.properties
 android/key.properties
 *.jks
 *.keystore
-google-services.json
 .env
 .env.*
+
+# Firebase: android/app/google-services.json SÍ se versiona a propósito.
+# Solo contiene identificadores públicos del cliente (project_id, app_id,
+# api_key de Android), igual que lib/firebase_options.dart. Sin ese archivo el
+# plugin de Google Services no compila. Los secretos de servidor (cuentas de
+# servicio, claves de API restringidas) nunca viven en este repositorio.

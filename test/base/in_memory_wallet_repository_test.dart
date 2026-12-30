@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/errors/wallet_data_exception.dart';
+
+import '../support/fakes/in_memory_wallet_repository.dart';
 
 void main() {
   group('InMemoryWalletRepository', () {

@@ -41,15 +41,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   /// Restaura la sesión y se suscribe a los cambios del proveedor.
   ///
-  /// Comportamiento esperado:
-  /// 1. Cancelar una suscripción anterior, si existe.
-  /// 2. Emitir [AuthLoading].
-  /// 3. Escuchar `repository.authStateChanges()`.
-  /// 4. Emitir [AuthAuthenticated] o [AuthUnauthenticated] según el usuario.
-  /// 5. Si el stream falla, emitir [AuthFailure] con el mensaje del mapper.
-  ///
-  /// TODO(hito2): implementar este flujo. La versión base no restaura la
-  /// sesión: por eso, al reiniciar la app, el usuario vuelve al login.
+  /// 1. Emite [AuthLoading] mientras se resuelve la sesión guardada.
+  /// 2. Escucha `repository.authStateChanges()` con `emit.forEach`: cada
+  ///    emisión del proveedor se traduce a [AuthAuthenticated] o
+  ///    [AuthUnauthenticated], de modo que el `GoRouter` redirige solo.
+  /// 3. Si el stream falla, emite [AuthFailure] con el mensaje del mapper.
   Future<void> _onStarted(
     AuthStarted event,
     Emitter<AuthState> emit,
@@ -58,8 +54,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       await emit.forEach<AppUser?>(
         _repository.authStateChanges(),
-        onData: (user) => user == null ? const AuthUnauthenticated() : AuthAuthenticated(user),
-        onError: (error, stack) => AuthFailure(AuthErrorMapper.messageFor(error)),
+        onData: (user) => user == null
+            ? const AuthUnauthenticated()
+            : AuthAuthenticated(user),
+        onError: (error, stack) =>
+            AuthFailure(AuthErrorMapper.messageFor(error)),
       );
     } catch (error) {
       if (!emit.isDone) emit(AuthFailure(AuthErrorMapper.messageFor(error)));

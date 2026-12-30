@@ -12,8 +12,8 @@ import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_state.dart';
 /// [AuthBloc] y reacciona a sus estados: navega cuando hay sesión o muestra el
 /// mensaje de error traducido. No conoce Firebase.
 ///
-/// No ofrece credenciales de demostración: la única forma de entrar es con una
-/// cuenta real (Firebase Authentication en producción).
+/// No hay credenciales ni accesos de invitado: la única forma de entrar es con
+/// una cuenta real de Firebase Authentication (correo y contraseña).
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key, required this.isRegister});
 

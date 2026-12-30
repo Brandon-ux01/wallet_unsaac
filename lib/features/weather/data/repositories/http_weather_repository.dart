@@ -45,33 +45,51 @@ class HttpWeatherRepository implements WeatherRepository {
     },
   );
 
-  /// TODO(hito4): implementar el manejo robusto de la petición:
-  /// - aplicar `_timeout` con `.timeout(_timeout)`;
-  /// - un código distinto de 200 debe lanzar [WeatherHttpException];
-  /// - `TimeoutException` debe convertirse en [WeatherTimeoutException];
-  /// - `http.ClientException`/`SocketException` en [WeatherNetworkException];
-  /// - un JSON inválido o incompleto en [WeatherFormatException];
-  /// - cualquier otro fallo en [WeatherUnknownException].
+  /// Consulta la lectura actual y la traduce a [WeatherSnapshot].
   ///
-  /// La versión base solo contempla el caso feliz y colapsa todos los errores
-  /// en [WeatherUnknownException].
+  /// Errores: un código distinto de 200 lanza [WeatherHttpException]; un
+  /// tiempo de espera agotado, [WeatherTimeoutException]; un fallo de red
+  /// (`http.ClientException`, `SocketException`), [WeatherNetworkException];
+  /// un JSON inválido o incompleto, [WeatherFormatException]; cualquier otro
+  /// fallo, [WeatherUnknownException]. La interfaz muestra el mensaje de cada
+  /// uno y ofrece reintentar.
   @override
   Future<WeatherSnapshot> fetchCurrent() async {
     try {
       final response = await _client.get(_uri).timeout(_timeout);
-      if (response.statusCode != 200) throw WeatherHttpException(response.statusCode);
-      dynamic decoded;
-      try { decoded = jsonDecode(response.body); } on FormatException { throw const WeatherFormatException(); }
-      if (decoded is! Map<String, dynamic> || decoded['current'] is! Map<String, dynamic>) {
+      if (response.statusCode != 200) {
+        throw WeatherHttpException(response.statusCode);
+      }
+
+      final dynamic decoded;
+      try {
+        decoded = jsonDecode(response.body);
+      } on FormatException {
         throw const WeatherFormatException();
       }
-      try { return WeatherSnapshot.fromOpenMeteo(decoded, location: _location); }
-      on WeatherException { rethrow; } catch (_) { throw const WeatherFormatException(); }
-    } on WeatherException { rethrow; }
-    on TimeoutException { throw const WeatherTimeoutException(); }
-    on http.ClientException { throw const WeatherNetworkException(); }
-    on SocketException { throw const WeatherNetworkException(); }
-    catch (_) { throw const WeatherUnknownException(); }
+      if (decoded is! Map<String, dynamic> ||
+          decoded['current'] is! Map<String, dynamic>) {
+        throw const WeatherFormatException();
+      }
+
+      try {
+        return WeatherSnapshot.fromOpenMeteo(decoded, location: _location);
+      } on WeatherException {
+        rethrow;
+      } catch (_) {
+        throw const WeatherFormatException();
+      }
+    } on WeatherException {
+      rethrow;
+    } on TimeoutException {
+      throw const WeatherTimeoutException();
+    } on http.ClientException {
+      throw const WeatherNetworkException();
+    } on SocketException {
+      throw const WeatherNetworkException();
+    } catch (_) {
+      throw const WeatherUnknownException();
+    }
   }
 
   /// Cierra el cliente HTTP. Útil en pruebas y al liberar recursos.

@@ -1,10 +1,12 @@
 # Checklist de publicación RC 2.0.0+2
 
-- [ ] `flutter pub get` sin errores
-- [ ] `flutter analyze` sin issues
-- [ ] `flutter test` y `flutter test --coverage`
-- [ ] Revisar cobertura (objetivo ≥70%)
-- [ ] Confirmar demo con `USE_FIREBASE=false`
+- [x] `flutter pub get` sin errores
+- [x] `flutter analyze` sin errores ni advertencias (quedan 21 avisos `info`
+      `deprecated_member_use` de `package:flutter/material.dart`; ver README §11)
+- [x] `flutter test` y `flutter test --coverage` (141 pruebas en verde)
+- [x] Revisar cobertura (objetivo ≥70%): 76,9 % (LH 1375 / LF 1788)
+- [ ] Confirmar que no existe modo demo: la app arranca solo con Firebase y los
+      datos en memoria viven únicamente en `test/support/fakes/`
 - [ ] Probar autenticación Firebase con proyecto de prueba
 - [ ] Confirmar reglas Firestore por UID
 - [ ] Habilitar Email/Password y el bucket de Storage en la consola de Firebase

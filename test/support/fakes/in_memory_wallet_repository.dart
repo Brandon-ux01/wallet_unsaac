@@ -5,19 +5,20 @@ import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dar
 import 'package:wallet_unsaac/features/wallet/domain/errors/wallet_data_exception.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
 
-/// Implementación de demostración con datos en memoria.
+/// Doble de prueba de [WalletRepository]: movimientos en memoria.
 ///
+/// Vive solo en `test/`: la aplicación siempre usa `FirestoreWalletRepository`.
 /// Simula latencia de red para que la interfaz muestre un estado de carga real
-/// y mantiene un `StreamController` para que el bloc se comporte como lo hará
-/// con Firestore: las escrituras no devuelven el resumen, el stream notifica el
-/// cambio. Los datos se reinician al cerrar la aplicación.
+/// y mantiene un `StreamController` para que el bloc se comporte como con
+/// Firestore: las escrituras no devuelven el resumen, el stream notifica el
+/// cambio.
 class InMemoryWalletRepository implements WalletRepository {
   InMemoryWalletRepository({
     this.latency = const Duration(milliseconds: 250),
     List<Movement>? movements,
-    bool seedDemo = true,
+    bool seedSample = true,
   }) : _movements = List<Movement>.of(
-         movements ?? (seedDemo ? _demoMovements : const <Movement>[]),
+         movements ?? (seedSample ? _sampleMovements : const <Movement>[]),
        ) {
     _sortNewestFirst();
   }
@@ -25,7 +26,7 @@ class InMemoryWalletRepository implements WalletRepository {
   final Duration latency;
 
   /// Lista propia y mutable. Se copia la semilla para no modificar la lista
-  /// de demostración ni la que recibe una prueba.
+  /// de ejemplo ni la que recibe una prueba.
   final List<Movement> _movements;
   final StreamController<WalletSummary> _updates =
       StreamController<WalletSummary>.broadcast();
@@ -119,7 +120,7 @@ class InMemoryWalletRepository implements WalletRepository {
   /// Cierra el stream de actualizaciones. El repositorio no se usa después.
   Future<void> dispose() => _updates.close();
 
-  static final List<Movement> _demoMovements = <Movement>[
+  static final List<Movement> _sampleMovements = <Movement>[
     Movement(
       id: 'tx-001',
       title: 'Sueldo de octubre',

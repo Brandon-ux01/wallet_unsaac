@@ -3,9 +3,10 @@ import 'package:wallet_unsaac/firebase_options.dart';
 
 /// Inicialización defensiva de Firebase.
 ///
-/// El release candidate debe poder abrirse aunque todavía no exista un
-/// proyecto de Firebase. Por eso se separa la detección de credenciales de la
-/// inicialización efectiva. El modo demo no llama a esta clase.
+/// La aplicación no arranca sin Firebase: si `firebase_options.dart` todavía
+/// contiene los marcadores `REEMPLAZAR_...`, [initialize] lanza [StateError]
+/// con instrucciones claras y `main` muestra una pantalla de error en lugar de
+/// caerse. Así un clon sin configurar nunca finge funcionar con datos falsos.
 abstract final class FirebaseBootstrap {
   /// `true` cuando `firebase_options.dart` fue generado por FlutterFire.
   static bool get isConfigured {
@@ -20,14 +21,14 @@ abstract final class FirebaseBootstrap {
     }
   }
 
-  /// Inicializa Firebase si hay configuración. Lanza [StateError] si se pidió
-  /// el modo Firebase sin haber ejecutado `flutterfire configure`.
+  /// Inicializa Firebase. Lanza [StateError] si `firebase_options.dart` aún
+  /// contiene marcadores de posición.
   static Future<void> initialize() async {
     if (!isConfigured) {
       throw StateError(
-        'USE_FIREBASE=true, pero lib/firebase_options.dart aún contiene '
-        'marcadores REEMPLAZAR_.... Ejecuta flutterfire configure o vuelve al '
-        'modo demo.',
+        'Firebase no está configurado: lib/firebase_options.dart aún contiene '
+        'marcadores REEMPLAZAR_.... Ejecuta `flutterfire configure` para '
+        'generar la configuración real del proyecto.',
       );
     }
     await Firebase.initializeApp(

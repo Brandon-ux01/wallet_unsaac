@@ -3,8 +3,8 @@ import 'package:wallet_unsaac/features/auth/domain/entities/app_user.dart';
 /// Contrato de autenticación.
 ///
 /// La presentación y el dominio dependen de esta interfaz, nunca de Firebase.
-/// Hay dos implementaciones: [DemoAuthRepository] (modo local) y
-/// [FirebaseAuthRepository] (producción). El bloc no sabe cuál está activa.
+/// La única implementación de la aplicación es `FirebaseAuthRepository`
+/// (correo y contraseña); las pruebas inyectan un doble en memoria.
 abstract interface class AuthRepository {
   /// Emite el usuario actual y cada cambio de sesión.
   ///

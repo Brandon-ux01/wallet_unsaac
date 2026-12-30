@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:wallet_unsaac/core/config/app_config.dart';
 import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_bloc.dart';
@@ -619,24 +618,16 @@ class _AppInfoCard extends StatelessWidget {
     return Card(
       child: Column(
         children: [
-          ListTile(
-            leading: const Icon(Icons.storage_outlined),
-            title: const Text('Fuente de datos'),
-            subtitle: Text(
-              AppConfig.useFirebase
-                  ? 'Firebase Auth + Cloud Firestore + Storage (producción)'
-                  : 'Modo demo local (repositorios en memoria)',
-            ),
+          const ListTile(
+            leading: Icon(Icons.storage_outlined),
+            title: Text('Fuente de datos'),
+            subtitle: Text('Firebase Auth + Cloud Firestore + Storage'),
           ),
           const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.cloud_outlined),
-            title: const Text('Clima'),
-            subtitle: Text(
-              AppConfig.useLiveWeather
-                  ? 'Open-Meteo en vivo'
-                  : 'Respaldo local de Cusco',
-            ),
+          const ListTile(
+            leading: Icon(Icons.cloud_outlined),
+            title: Text('Clima'),
+            subtitle: Text('Open-Meteo en vivo'),
           ),
           const Divider(height: 1),
           const ListTile(

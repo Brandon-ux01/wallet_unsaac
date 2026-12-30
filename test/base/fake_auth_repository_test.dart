@@ -1,31 +1,32 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wallet_unsaac/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:wallet_unsaac/features/auth/domain/errors/auth_exception.dart';
 
+import '../support/fakes/fake_auth_repository.dart';
+
 void main() {
-  group('DemoAuthRepository', () {
-    late DemoAuthRepository repository;
+  group('FakeAuthRepository', () {
+    late FakeAuthRepository repository;
 
     setUp(() {
-      repository = DemoAuthRepository(latency: Duration.zero);
+      repository = FakeAuthRepository(latency: Duration.zero);
     });
 
     tearDown(() => repository.dispose());
 
-    test('inicia sesión con las credenciales demo', () async {
+    test('inicia sesión con la cuenta registrada', () async {
       final user = await repository.signIn(
-        email: DemoAuthRepository.demoEmail,
-        password: DemoAuthRepository.demoPassword,
+        email: FakeAuthRepository.defaultEmail,
+        password: FakeAuthRepository.defaultPassword,
       );
 
-      expect(user.email, DemoAuthRepository.demoEmail);
+      expect(user.email, FakeAuthRepository.defaultEmail);
       expect(repository.currentUser, user);
     });
 
     test('rechaza contraseña incorrecta con código wrong-password', () async {
       await expectLater(
         repository.signIn(
-          email: DemoAuthRepository.demoEmail,
+          email: FakeAuthRepository.defaultEmail,
           password: 'incorrecta',
         ),
         throwsA(
@@ -62,8 +63,8 @@ void main() {
 
     test('cierra sesión y notifica null por el stream', () async {
       await repository.signIn(
-        email: DemoAuthRepository.demoEmail,
-        password: DemoAuthRepository.demoPassword,
+        email: FakeAuthRepository.defaultEmail,
+        password: FakeAuthRepository.defaultPassword,
       );
       final next = repository.authStateChanges().skip(1).first;
 

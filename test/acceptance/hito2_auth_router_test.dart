@@ -4,16 +4,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:wallet_unsaac/core/router/auth_redirect.dart';
 import 'package:wallet_unsaac/features/auth/data/repositories/auth_error_mapper.dart';
-import 'package:wallet_unsaac/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:wallet_unsaac/features/auth/domain/entities/app_user.dart';
 import 'package:wallet_unsaac/features/auth/domain/errors/auth_exception.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_event.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_state.dart';
 
+import '../support/fakes/fake_auth_repository.dart';
+
 /// Pruebas de aceptación del Hito 2 — Autenticación, sesión y rutas.
 void main() {
-  const user = AppUser(uid: 'uid-1', email: 'demo@unsaac.edu.pe');
+  const user = AppUser(uid: 'uid-1', email: 'estudiante@unsaac.edu.pe');
 
   group('H2 · authRedirect', () {
     test('sin sesión, una ruta privada redirige al login', () {
@@ -163,7 +164,7 @@ void main() {
       );
     });
 
-    test('traduce también los códigos del repositorio demo', () {
+    test('traduce también los códigos del doble de prueba', () {
       expect(
         AuthErrorMapper.messageFor(const AuthException('wrong-password')),
         AuthErrorMessages.invalidCredentials,
@@ -187,10 +188,10 @@ void main() {
   });
 
   group('H2 · AuthBloc', () {
-    late DemoAuthRepository repository;
+    late FakeAuthRepository repository;
 
     setUp(() {
-      repository = DemoAuthRepository(latency: Duration.zero);
+      repository = FakeAuthRepository(latency: Duration.zero);
     });
 
     tearDown(() => repository.dispose());
@@ -199,8 +200,8 @@ void main() {
       'restaura la sesión vigente al arrancar',
       setUp: () async {
         await repository.signIn(
-          email: DemoAuthRepository.demoEmail,
-          password: DemoAuthRepository.demoPassword,
+          email: FakeAuthRepository.defaultEmail,
+          password: FakeAuthRepository.defaultPassword,
         );
       },
       build: () => AuthBloc(repository: repository),
@@ -222,8 +223,8 @@ void main() {
       'refleja el cierre de sesión en el estado',
       setUp: () async {
         await repository.signIn(
-          email: DemoAuthRepository.demoEmail,
-          password: DemoAuthRepository.demoPassword,
+          email: FakeAuthRepository.defaultEmail,
+          password: FakeAuthRepository.defaultPassword,
         );
       },
       build: () => AuthBloc(repository: repository),

@@ -34,15 +34,21 @@ Describe la organización actual y los puntos de extensión de la EPL-UII.
 
 ```text
 main()
-  └─ AppDependencies.bootstrap()
-       ├─ demo: DemoAuthRepository + InMemoryWalletRepository + clima
-       └─ firebase: FirebaseAuthRepository + FirestoreWalletRepository
+  └─ AppDependencies.bootstrap()          (solo Firebase; no hay modo demo)
+       ├─ FirebaseBootstrap.initialize()  (StateError si falta configuración)
+       ├─ FirestoreProfileRepository + FirebaseAuthRepository
+       ├─ FirestoreWalletRepository(uidProvider: sesión actual)
+       └─ HttpWeatherRepository
   └─ WalletApp(dependencies)
        ├─ AuthBloc (raíz, escucha AuthStarted)
        ├─ ThemeCubit (raíz)
        ├─ GoRouter (refreshListenable = AuthBloc.stream)
-       └─ por sesión: MovementsBloc + WeatherBloc
+       └─ por sesión: MovementsBloc + WeatherBloc + ProfileBloc
 ```
+
+Si `bootstrap()` falla, `main()` no construye `WalletApp`: muestra
+`StartupErrorApp` con el motivo (por ejemplo, marcadores `REEMPLAZAR_...` en
+`lib/firebase_options.dart`).
 
 - `AuthBloc` y `ThemeCubit` viven toda la aplicación.
 - `MovementsBloc` y `WeatherBloc` se recrean cuando cambia el `uid`
@@ -111,8 +117,10 @@ WeatherCard ──WeatherLoadRequested──► WeatherBloc ──► WeatherRep
 - Las excepciones de dominio (`WeatherTimeoutException`,
   `WeatherNetworkException`, `WeatherHttpException`, `WeatherFormatException`)
   las traduce el repositorio; el bloc solo muestra `message`.
-- `WeatherRetryRequested` debe repetir la consulta (Hito 4).
-- `DemoWeatherRepository` permite trabajar sin red.
+- `WeatherRetryRequested` repite la consulta con el mismo flujo (`WeatherLoading`
+  → `WeatherReady`/`WeatherFailure`).
+- En `test/` existe `FakeWeatherRepository` para probar la interfaz sin red; la
+  aplicación usa siempre `HttpWeatherRepository`.
 
 ### 3.4 Panel
 
@@ -135,10 +143,13 @@ MovementsReady ──► DashboardCalculator.calculate(movements, filter)
 
 ## 4. Datos y persistencia
 
-| Entorno | Auth | Billetera | Clima |
-|---|---|---|---|
-| Demo | `DemoAuthRepository` (memoria) | `InMemoryWalletRepository` | Open-Meteo o demo |
-| Firebase | `FirebaseAuthRepository` | `FirestoreWalletRepository` | Open-Meteo o demo |
+La aplicación solo tiene un entorno: **Firebase**. No hay modo demo ni datos en
+memoria; los dobles viven en `test/support/fakes/` y nunca se usan al ejecutar.
+
+| Entorno | Auth | Billetera | Perfil | Clima |
+|---|---|---|---|---|
+| Firebase (único) | `FirebaseAuthRepository` | `FirestoreWalletRepository` | `FirestoreProfileRepository` + Cloud Storage | `HttpWeatherRepository` (Open-Meteo) |
+| Pruebas | `FakeAuthRepository` | `InMemoryWalletRepository` | `InMemoryProfileRepository` | `FakeWeatherRepository` |
 
 ### Firestore
 

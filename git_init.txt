@@ -1,2 +1,0 @@
-﻿Initialized empty Git repository in C:/Users/Usuario/Desktop/wallet_unsaac/.git/
-41617de Backup antes de integrar perfil Firebase

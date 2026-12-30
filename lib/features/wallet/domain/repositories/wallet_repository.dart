@@ -4,18 +4,16 @@ import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dar
 /// Contrato de la capa de datos de la billetera.
 ///
 /// La presentación y el dominio dependen de esta abstracción, nunca de una
-/// implementación concreta. Hay dos adaptadores:
-/// - [InMemoryWalletRepository]: modo demo y pruebas;
-/// - [FirestoreWalletRepository]: producción, aislado por `uid`.
+/// implementación concreta. La aplicación usa `FirestoreWalletRepository`,
+/// que aísla los datos por `uid`; las pruebas inyectan su propio doble.
 ///
 /// El contrato es reactivo: `watchSummary` emite el resumen actual y cada
 /// cambio posterior. Las operaciones de escritura no devuelven el resumen; el
 /// bloc escucha el stream y se actualiza solo. Esa decisión evita estados
 /// duplicados y refleja el comportamiento de Firestore.
 ///
-/// El repositorio concreto se construye para un usuario autenticado. En el
-/// adaptador de Firestore, la ruta `users/{uid}/transactions` se deriva del
-/// usuario actual; en el repositorio demo se ignora el `uid`.
+/// El repositorio concreto se construye para un usuario autenticado: la ruta
+/// `users/{uid}/transactions` se deriva del usuario actual.
 abstract interface class WalletRepository {
   /// Emite el resumen vigente y cada cambio. El primer evento debe llegar al
   /// suscribirse, aunque la colección esté vacía.

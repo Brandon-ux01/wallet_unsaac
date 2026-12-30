@@ -2,16 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wallet_unsaac/app.dart';
 import 'package:wallet_unsaac/app_dependencies.dart';
-import 'package:wallet_unsaac/features/auth/data/repositories/demo_auth_repository.dart';
-import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
-import 'package:wallet_unsaac/features/weather/data/repositories/demo_weather_repository.dart';
+
+import '../support/fakes/fake_auth_repository.dart';
+import '../support/fakes/fake_weather_repository.dart';
+import '../support/fakes/in_memory_profile_repository.dart';
+import '../support/fakes/in_memory_wallet_repository.dart';
 
 void main() {
-  testWidgets('permite iniciar sesión demo y ver la billetera', (tester) async {
-    final dependencies = AppDependencies.demo(
-      authRepository: DemoAuthRepository(latency: Duration.zero),
+  testWidgets('permite iniciar sesión y ver la billetera', (tester) async {
+    final dependencies = AppDependencies(
+      authRepository: FakeAuthRepository(latency: Duration.zero),
       walletRepository: InMemoryWalletRepository(latency: Duration.zero),
-      weatherRepository: const DemoWeatherRepository(latency: Duration.zero),
+      profileRepository: InMemoryProfileRepository(latency: Duration.zero),
+      weatherRepository: const FakeWeatherRepository(latency: Duration.zero),
     );
 
     tester.view.physicalSize = const Size(1080, 1920);
@@ -27,11 +30,11 @@ void main() {
 
     await tester.enterText(
       find.byKey(const ValueKey('auth-email')),
-      DemoAuthRepository.demoEmail,
+      FakeAuthRepository.defaultEmail,
     );
     await tester.enterText(
       find.byKey(const ValueKey('auth-password')),
-      DemoAuthRepository.demoPassword,
+      FakeAuthRepository.defaultPassword,
     );
     await tester.pump();
 

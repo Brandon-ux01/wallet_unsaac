@@ -3,13 +3,14 @@ import 'dart:typed_data';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wallet_unsaac/features/profile/data/errors/profile_error_mapper.dart';
-import 'package:wallet_unsaac/features/profile/data/repositories/in_memory_profile_repository.dart';
 import 'package:wallet_unsaac/features/profile/domain/entities/user_profile.dart';
 import 'package:wallet_unsaac/features/profile/domain/errors/profile_exception.dart';
 import 'package:wallet_unsaac/features/profile/domain/repositories/profile_repository.dart';
 import 'package:wallet_unsaac/features/profile/presentation/blocs/profile_bloc.dart';
 import 'package:wallet_unsaac/features/profile/presentation/blocs/profile_event.dart';
 import 'package:wallet_unsaac/features/profile/presentation/blocs/profile_state.dart';
+
+import '../support/fakes/in_memory_profile_repository.dart';
 
 const String testUid = 'uid-ana';
 const String testEmail = 'ana@unsaac.edu.pe';

@@ -6,13 +6,14 @@ import 'package:go_router/go_router.dart';
 import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:wallet_unsaac/core/theme/app_theme.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
-import 'package:wallet_unsaac/features/auth/data/repositories/demo_auth_repository.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth_bloc.dart';
-import 'package:wallet_unsaac/features/profile/data/repositories/in_memory_profile_repository.dart';
 import 'package:wallet_unsaac/features/profile/domain/entities/user_profile.dart';
 import 'package:wallet_unsaac/features/profile/presentation/blocs/profile_bloc.dart';
 import 'package:wallet_unsaac/features/profile/presentation/blocs/profile_event.dart';
 import 'package:wallet_unsaac/features/profile/presentation/pages/profile_page.dart';
+
+import '../support/fakes/fake_auth_repository.dart';
+import '../support/fakes/in_memory_profile_repository.dart';
 
 const String profileUid = 'uid-ana';
 const String profileEmail = 'ana@unsaac.edu.pe';
@@ -26,14 +27,14 @@ const UserProfile savedProfile = UserProfile(
 void main() {
   group('ProfilePage', () {
     late InMemoryProfileRepository repository;
-    late DemoAuthRepository authRepository;
+    late FakeAuthRepository authRepository;
 
     setUp(() {
       repository = InMemoryProfileRepository(
         latency: Duration.zero,
         profiles: const <UserProfile>[savedProfile],
       );
-      authRepository = DemoAuthRepository(latency: Duration.zero);
+      authRepository = FakeAuthRepository(latency: Duration.zero);
       addTearDown(repository.dispose);
       addTearDown(authRepository.dispose);
     });
@@ -139,7 +140,7 @@ Future<({AuthBloc auth, ProfileBloc profile, ThemeCubit theme})>
 _pumpProfilePage(
   WidgetTester tester,
   InMemoryProfileRepository repository,
-  DemoAuthRepository authRepository,
+  FakeAuthRepository authRepository,
 ) async {
   tester.view.physicalSize = const Size(1080, 1920);
   tester.view.devicePixelRatio = 1.0;

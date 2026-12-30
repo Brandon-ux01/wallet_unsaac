@@ -1,19 +1,21 @@
 // ---------------------------------------------------------------------------
 // CONFIGURACIÓN DE FIREBASE
 //
-// Este archivo tiene la misma forma que genera `flutterfire configure`.
-// Los valores "REEMPLAZAR_..." son marcadores de posición: mientras sigan
-// presentes, la aplicación NO intenta inicializar Firebase y arranca en modo
-// demo.
+// Este archivo tiene la misma forma que genera `flutterfire configure` y está
+// versionado a propósito: solo contiene identificadores públicos del cliente
+// (apiKey, appId, projectId), no secretos de servidor. La seguridad real la
+// aplican `firestore.rules` y `storage.rules`.
 //
-// Para conectar el release candidate a un proyecto real:
-//   1. Crea el proyecto y registra la app Android (pe.edu.unsaac.wallet_unsaac).
-//   2. Ejecuta:  flutterfire configure
-//   3. Selecciona el proyecto y la plataforma android.
-//   4. Este archivo se sobrescribe con la configuración real.
-//   5. Ejecuta la app con:  flutter run --dart-define=USE_FIREBASE=true
+// Proyecto: wallet-unsaac-588ff (app Android pe.edu.unsaac.wallet_unsaac).
 //
-// No escribas credenciales a mano ni subas archivos privados al repositorio.
+// Si en un clon aparecen marcadores "REEMPLAZAR_...", la aplicación no
+// arranca: muestra una pantalla de error que pide ejecutar
+// `flutterfire configure`. No existe modo demo ni usuarios ficticios.
+//
+// Para regenerar la configuración:
+//   1. flutterfire configure
+//   2. Selecciona el proyecto y la plataforma android.
+//   3. Este archivo y android/app/google-services.json se sobrescriben.
 // ---------------------------------------------------------------------------
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'

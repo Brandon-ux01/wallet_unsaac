@@ -1,6 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Firebase Auth, Cloud Firestore, Cloud Storage y Open-Meteo -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="wallet_unsaac"
+        android:label="Wallet UNSAAC"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -4,31 +4,28 @@ import 'package:wallet_unsaac/features/auth/domain/entities/app_user.dart';
 import 'package:wallet_unsaac/features/auth/domain/errors/auth_exception.dart';
 import 'package:wallet_unsaac/features/auth/domain/repositories/auth_repository.dart';
 
-/// Adaptador de autenticación para el modo demo y las pruebas.
+/// Doble de prueba de [AuthRepository]: usuarios en memoria.
 ///
-/// Mantiene usuarios en memoria. Los códigos de error imitan a Firebase Auth
-/// para que [AuthErrorMapper] y [AuthBloc] se comporten igual que en
-/// producción. Los datos se pierden al cerrar la aplicación.
-class DemoAuthRepository implements AuthRepository {
-  DemoAuthRepository({
+/// Vive solo en `test/`: la aplicación nunca lo usa. Los códigos de error
+/// imitan a Firebase Auth para que [AuthErrorMapper] y [AuthBloc] se comporten
+/// igual que con el SDK real.
+class FakeAuthRepository implements AuthRepository {
+  FakeAuthRepository({
     Duration latency = const Duration(milliseconds: 250),
     Map<String, String>? users,
   }) : latency = latency,
-       _passwords = <String, String>{demoEmail: demoPassword, ...?users} {
+       _passwords = <String, String>{defaultEmail: defaultPassword, ...?users} {
     for (final email in _passwords.keys) {
       _profiles[email] = AppUser(
-        uid: 'demo-${email.hashCode.abs()}',
+        uid: 'fake-${email.hashCode.abs()}',
         email: email,
       );
     }
   }
 
-  /// Credenciales de demostración que usan las pruebas automáticas.
-  ///
-  /// La pantalla de acceso ya no las muestra: en producción el único modo de
-  /// entrar es con una cuenta real de Firebase Authentication.
-  static const String demoEmail = 'demo@unsaac.edu.pe';
-  static const String demoPassword = 'demo1234';
+  /// Cuenta que el doble trae registrada para las pruebas.
+  static const String defaultEmail = 'estudiante@unsaac.edu.pe';
+  static const String defaultPassword = 'clave1234';
 
   final Duration latency;
   final Map<String, String> _passwords;
@@ -94,7 +91,7 @@ class DemoAuthRepository implements AuthRepository {
       throw const AuthException('weak-password');
     }
     final user = AppUser(
-      uid: 'demo-${normalized.hashCode.abs()}',
+      uid: 'fake-${normalized.hashCode.abs()}',
       email: normalized,
     );
     _profiles[normalized] = user;

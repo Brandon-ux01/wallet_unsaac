@@ -123,12 +123,24 @@ class FirestoreProfileRepository implements ProfileRepository {
   static String _cleanName(String value) =>
       value.trim().replaceAll(RegExp(r'\s+'), ' ');
 
+  /// Formatos que acepta la app. Cualquier otra extensión cae a `jpg`.
+  static const Set<String> _allowedExtensions = <String>{
+    'jpg',
+    'jpeg',
+    'png',
+    'webp',
+    'gif',
+  };
+
   /// Solo letras minúsculas y dígitos: evita rutas arbitrarias en Storage.
+  ///
+  /// Se compara contra [_allowedExtensions], de modo que un nombre como
+  /// `../exe!` no termina guardado como `avatar.exe`: cae al valor por defecto.
   static String _cleanExtension(String extension) {
     final cleaned = extension
         .trim()
         .replaceAll(RegExp('[^a-zA-Z0-9]'), '')
         .toLowerCase();
-    return cleaned.isEmpty || cleaned.length > 5 ? 'jpg' : cleaned;
+    return _allowedExtensions.contains(cleaned) ? cleaned : 'jpg';
   }
 }

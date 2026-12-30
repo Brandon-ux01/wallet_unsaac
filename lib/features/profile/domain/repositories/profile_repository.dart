@@ -5,8 +5,8 @@ import 'package:wallet_unsaac/features/profile/domain/entities/user_profile.dart
 /// Contrato del perfil del usuario.
 ///
 /// La presentación depende de esta interfaz, nunca de Firestore ni de Cloud
-/// Storage. Hay dos implementaciones: [FirestoreProfileRepository]
-/// (producción) e [InMemoryProfileRepository] (demostración y pruebas).
+/// Storage. La implementación de la aplicación es
+/// `FirestoreProfileRepository`; las pruebas inyectan un doble en memoria.
 abstract interface class ProfileRepository {
   /// Emite el perfil vigente y cada cambio posterior.
   ///
